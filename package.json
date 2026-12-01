@@ -1,6 +1,6 @@
 {
   "name": "@terpjs/spec",
-  "version": "0.50.0",
+  "version": "0.51.0",
   "description": "The contracts Terp's programs read: the deployment, workbench and layout declarations, the resolved deployment, the finding and check-report formats, the assurance profile and the conversation stream. Data only: consumers resolve the root via require.resolve('@terpjs/spec/package.json').",
   "files": [
     "VERSION",
@@ -20,7 +20,13 @@
     "dependency-audit.schema.json",
     "dependency-audit.fixtures.json",
     "dependency-risk-acceptance.schema.json",
-    "dependency-risk-acceptance.fixtures.json"
+    "dependency-risk-acceptance.fixtures.json",
+    "rules-approvals.fixtures.json",
+    "rules-approvals.schema.json",
+    "rules-declaration.fixtures.json",
+    "rules-declaration.schema.json",
+    "rules-examples.fixtures.json",
+    "rules-examples.schema.json"
   ],
   "license": "Apache-2.0",
   "publishConfig": {

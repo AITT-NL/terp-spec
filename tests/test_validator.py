@@ -201,3 +201,17 @@ def test_schema_for_additional_properties_only_checks_unmatched_keys() -> None:
     }
     assert not _errors({"name": "sample", "flag_enabled": True, "count": 2}, schema)
     assert _errors({"count": "two"}, schema)
+
+
+def test_local_references_validate_children_and_sibling_constraints():
+    schema = {"$defs": {"word": {"type": "string"}}, "items": {"$ref": "#/$defs/word", "minLength": 2}}
+    assert not _errors(["ab"], schema)
+    assert _errors(["a"], schema)
+    assert _errors([1], schema)
+    for ref in [123, "missing.json", "#/$defs/missing", "#/$defs/loop"]:
+        assert _errors({}, {"$defs": {"loop": {"$ref": ref}}, "$ref": ref})
+
+
+def test_integer_valued_json_numbers_have_the_same_type_in_all_readers():
+    assert not _errors(1.0, {"type": "integer"})
+    assert _errors(1.5, {"type": "integer"})

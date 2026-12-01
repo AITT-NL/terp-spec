@@ -12,7 +12,7 @@ JSON Schema, and where readers must agree on how a file reads, a set of fixtures
 every reader runs. The repository is deliberately self-contained (no `terp.*`
 imports, plain JSON) and consumed as a **package**, never a repo path (ADR 0082).
 
-**The rules are not here.** The rule catalog, its corpus, the refused surface, the
+The framework’s architecture rule catalog, its corpus, the refused surface, the
 rule pages and the runtime security cases are the framework's own, and live in
 [terp-framework](https://github.com/AITT-NL/terp-framework) beside the checkers
 that enforce them (framework ADR 0203): the backend half ships with `terp-arch`,
@@ -84,6 +84,9 @@ The artifacts:
 10. **The changelog** (`CHANGELOG.md`) — the change history keyed to `VERSION` (the
    top entry must match), so a reader pinned to an earlier version can see exactly
    what changed since.
+11. **Business-rule declarations, examples and approvals** describe the rules bound to an
+    application table, the outcomes an owner expects and the exact revisions they accepted.
+    [Business-rule contracts](docs/business-rules.md)
 
 ## Finding format
 
