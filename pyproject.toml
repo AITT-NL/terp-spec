@@ -19,7 +19,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "terp-spec"
-version = "0.50.0"
+version = "0.51.0"
 description = "The contracts Terp's programs read: the deployment, workbench and layout declarations, the resolved deployment, the finding and check-report formats, the assurance profile and the conversation stream."
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -59,6 +59,12 @@ packages = ["terp_spec"]
 "dependency-audit.fixtures.json" = "terp_spec/dependency-audit.fixtures.json"
 "dependency-risk-acceptance.schema.json" = "terp_spec/dependency-risk-acceptance.schema.json"
 "dependency-risk-acceptance.fixtures.json" = "terp_spec/dependency-risk-acceptance.fixtures.json"
+"rules-approvals.fixtures.json" = "terp_spec/rules-approvals.fixtures.json"
+"rules-approvals.schema.json" = "terp_spec/rules-approvals.schema.json"
+"rules-declaration.fixtures.json" = "terp_spec/rules-declaration.fixtures.json"
+"rules-declaration.schema.json" = "terp_spec/rules-declaration.schema.json"
+"rules-examples.fixtures.json" = "terp_spec/rules-examples.fixtures.json"
+"rules-examples.schema.json" = "terp_spec/rules-examples.schema.json"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

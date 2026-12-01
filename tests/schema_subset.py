@@ -36,8 +36,8 @@ def _validate(instance: object, schema: dict, path: str) -> list[str]:
     Deliberately minimal so the spec stays dependency-free: type / enum / const /
     pattern / minLength / maxLength / minimum / maximum / exclusiveMinimum / minItems / maxItems
     / uniqueItems / required / dependentRequired / properties / patternProperties /
-    additionalProperties / items / contains / allOf / if-then-else, with ``$defs`` and ``default`` read as
-    annotations. An unknown constraint keyword fails loudly rather than passing
+    additionalProperties / items / contains / allOf / if-then-else and local references
+    to named ``$defs``. The ``default`` keyword is an annotation. An unknown constraint keyword fails loudly rather than passing
     silently. Every message names the field it is about and, where the schema states
     them, the values that field allows.
 
@@ -45,8 +45,27 @@ def _validate(instance: object, schema: dict, path: str) -> list[str]:
     whether the schema also says ``type``: ``{"required": ["unmanaged"]}`` constrains an
     object although it names no type, which is the whole of how an ``if`` reads.
     """
+    definitions = schema.get("$defs", {})
+
+    def visit(value, definition, location, resolving=frozenset()):
+        def child(item, subschema, subpath):
+            return visit(item, subschema, subpath, resolving if item is value else frozenset())
+
+        errors = []
+        if "$ref" in definition:
+            ref = definition["$ref"]
+            match = re.fullmatch(r"#/\$defs/([a-zA-Z][a-zA-Z0-9_-]*)", ref) if isinstance(ref, str) else None
+            if not match or match[1] not in definitions or ref in resolving:
+                return [f"{location}: unresolved or circular local schema reference {ref!r}"]
+            errors.extend(visit(value, definitions[match[1]], location, resolving | {ref}))
+        return errors + _validate_keywords(value, definition, location, child)
+
+    return visit(instance, schema, path)
+
+
+def _validate_keywords(instance: object, schema: dict, path: str, validate) -> list[str]:
     _KNOWN = {
-        "$schema", "$id", "$defs", "title", "description", "default",  # annotations
+        "$schema", "$id", "$defs", "$ref", "title", "description", "default",  # annotations
         "type", "enum", "const", "pattern", "minLength", "maxLength", "minimum", "maximum",
         "exclusiveMinimum", "minItems", "maxItems", "uniqueItems", "required",
         "dependentRequired", "properties", "patternProperties", "additionalProperties", "minProperties",
@@ -68,7 +87,7 @@ def _validate(instance: object, schema: dict, path: str) -> list[str]:
         "object": isinstance(instance, dict),
         "array": isinstance(instance, list),
         "string": isinstance(instance, str),
-        "integer": isinstance(instance, int) and not isinstance(instance, bool),
+        "integer": is_number and (isinstance(instance, int) or instance.is_integer()),
         "number": is_number,
         "boolean": isinstance(instance, bool),
     }
@@ -105,12 +124,12 @@ def _validate(instance: object, schema: dict, path: str) -> list[str]:
         for key, value in instance.items():
             if (isinstance(additional, dict) and key not in properties
                     and not any(re.search(pattern, key) for pattern in patterns)):
-                errors.extend(_validate(value, additional, f"{path}.{key}"))
+                errors.extend(validate(value, additional, f"{path}.{key}"))
             if key in properties:
-                errors.extend(_validate(value, properties[key], f"{path}.{key}"))
+                errors.extend(validate(value, properties[key], f"{path}.{key}"))
             for pattern, definition in patterns.items():
                 if re.search(pattern, key):
-                    errors.extend(_validate(value, definition, f"{path}.{key}"))
+                    errors.extend(validate(value, definition, f"{path}.{key}"))
     elif isinstance(instance, list):
         if len(instance) < schema.get("minItems", 0):
             errors.append(f"{path}: fewer than {schema['minItems']} items")
@@ -123,12 +142,12 @@ def _validate(instance: object, schema: dict, path: str) -> list[str]:
                 if any(_same(item, earlier) for earlier in instance[:index])
             )
         if "contains" in schema and not any(
-            not _validate(item, schema["contains"], f"{path}[{index}]")
+            not validate(item, schema["contains"], f"{path}[{index}]")
             for index, item in enumerate(instance)
         ):
             errors.append(f"{path}: no item matches {schema['contains']}")
         for index, item in enumerate(instance):
-            errors.extend(_validate(item, schema.get("items", {}), f"{path}[{index}]"))
+            errors.extend(validate(item, schema.get("items", {}), f"{path}[{index}]"))
     elif isinstance(instance, str):
         if len(instance) < schema.get("minLength", 0):
             errors.append(f"{path}: shorter than minLength {schema['minLength']}")
@@ -144,9 +163,9 @@ def _validate(instance: object, schema: dict, path: str) -> list[str]:
         if "exclusiveMinimum" in schema and instance <= schema["exclusiveMinimum"]:
             errors.append(f"{path}: must be above {schema['exclusiveMinimum']}")
     for condition in schema.get("allOf", []):
-        errors.extend(_validate(instance, condition, path))
+        errors.extend(validate(instance, condition, path))
     if "if" in schema:
-        branch = "then" if not _validate(instance, schema["if"], path) else "else"
+        branch = "then" if not validate(instance, schema["if"], path) else "else"
         if branch in schema:
-            errors.extend(_validate(instance, schema[branch], path))
+            errors.extend(validate(instance, schema[branch], path))
     return errors

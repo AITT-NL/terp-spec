@@ -7,6 +7,13 @@ equal the checked-in `VERSION` — held by `tests/test_changelog.py`. A reader p
 to an earlier version reads this file to see exactly what changed since. Up to
 0.43.0 this package also carried the rule catalog, and the entries below record it.
 
+## 0.51.0
+
+Publish the bound business-rule declaration, example and approval contracts. The
+shared quote fixtures cover discount limits, historical updates, a derived margin
+and permission-dependent transitions. Each rule and example has an independently
+reproducible revision digest. [Business-rule contracts](docs/business-rules.md)
+
 ## 0.50.0
 
 The assurance profile schema now enforces the documented seven lanes, the evidence
