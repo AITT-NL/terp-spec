@@ -42,6 +42,31 @@
     }
   },
   {
+    "name": "accept a decision made in code, then retire it",
+    "valid": true,
+    "document": {
+      "schemaVersion": 1,
+      "approvals": [
+        {
+          "subject": "decision",
+          "id": "quote.freight-estimate",
+          "contentHash": "sha256:849f9c99e2b0d372cf842fa684558c58b6d931c7c385c143dbe1352582b4cdc2",
+          "outcome": "accepted",
+          "approvedBy": "Example reviewer",
+          "approvedAt": "2026-01-12T12:00:00Z"
+        },
+        {
+          "subject": "decision",
+          "id": "quote.freight-estimate",
+          "contentHash": "sha256:849f9c99e2b0d372cf842fa684558c58b6d931c7c385c143dbe1352582b4cdc2",
+          "outcome": "retired",
+          "approvedBy": "Example reviewer",
+          "approvedAt": "2026-02-02T09:30:00Z"
+        }
+      ]
+    }
+  },
+  {
     "name": "retirement cannot confirm an example",
     "valid": false,
     "document": {
@@ -52,6 +77,24 @@
           "id": "quote.discount-at-limit",
           "contentHash": "sha256:ccb7c442f00605b5b44539eba2ba535ac0c481707e5f6d5f8a1bc9347528d816",
           "outcome": "retired",
+          "approvedBy": "Example reviewer",
+          "approvedAt": "2026-01-12T12:00:00Z"
+        }
+      ]
+    },
+    "errorContains": "outcome"
+  },
+  {
+    "name": "a decision made in code is accepted, never confirmed",
+    "valid": false,
+    "document": {
+      "schemaVersion": 1,
+      "approvals": [
+        {
+          "subject": "decision",
+          "id": "quote.freight-estimate",
+          "contentHash": "sha256:849f9c99e2b0d372cf842fa684558c58b6d931c7c385c143dbe1352582b4cdc2",
+          "outcome": "confirmed",
           "approvedBy": "Example reviewer",
           "approvedAt": "2026-01-12T12:00:00Z"
         }
