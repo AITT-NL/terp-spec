@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://terp.dev/spec/rules-approvals.schema.json",
   "title": "Business-rule approvals",
-  "description": "An accountable decision about one exact revision of a rule or an independent example.",
+  "description": "An accountable decision about one exact revision of a rule, a decision made in code, or an independent example.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "approvals"],
@@ -15,7 +15,7 @@
         "additionalProperties": false,
         "required": ["subject", "id", "contentHash", "outcome", "approvedBy", "approvedAt"],
         "properties": {
-          "subject": {"enum": ["rule", "example"]},
+          "subject": {"enum": ["rule", "decision", "example"]},
           "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*(?![\\s\\S])"},
           "contentHash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"},
           "outcome": {"enum": ["accepted", "retired", "confirmed"]},
@@ -31,6 +31,10 @@
         "allOf": [
           {
             "if": {"properties": {"subject": {"enum": ["rule"]}}, "required": ["subject"]},
+            "then": {"properties": {"outcome": {"enum": ["accepted", "retired"]}}}
+          },
+          {
+            "if": {"properties": {"subject": {"enum": ["decision"]}}, "required": ["subject"]},
             "then": {"properties": {"outcome": {"enum": ["accepted", "retired"]}}}
           },
           {

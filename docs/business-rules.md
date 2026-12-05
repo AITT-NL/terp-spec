@@ -6,9 +6,9 @@ decides, which examples have been confirmed and who approved the current revisio
 
 | Application file | Schema | Contents |
 | --- | --- | --- |
-| `rules-surface.json` | `rules-declaration.schema.json` | The rules that the application composed |
+| `rules-surface.json` | `rules-declaration.schema.json` | The rules that the application composed, and each module's decision set |
 | `rules-examples.json` | `rules-examples.schema.json` | Independent inputs and expected outcomes |
-| `rules-approvals.json` | `rules-approvals.schema.json` | Decisions about specific rule and example revisions |
+| `rules-approvals.json` | `rules-approvals.schema.json` | Decisions about specific rule, custom decision and example revisions |
 
 All three files carry integer `schemaVersion` 1. Each schema has a companion
 `*.fixtures.json` with valid documents and invalid documents naming the expected
@@ -60,6 +60,29 @@ transition pairs. A read-only inspector can identify an unsupported rule by ID a
 continue with other rules. Runtime enforcement requires a supported kind and
 semantics version for every active rule.
 
+## Reading a decision set
+
+A module can name the business decisions its owner reviews. `modules` lists each
+module that declares a set, in ascending name order, with its level:
+
+- `declaration-first`: the module names each decision, and every rule its tables
+  declare is among them.
+- `selective`: declared rules and code, with no claim that the rules are the module's
+  whole logic.
+- `code-only`: the module declares no rule; its logic is reviewed in its code.
+
+`decisions` lists, in ascending id order, each decision a declaration-first module
+names, with its `module`. A `rule` entry names a rule in `rules` by its id, and its
+revision is that rule's. A `custom` entry describes a decision made in code: the
+owner's sentence `says`, the `operation` of the route that makes it, and the
+`implementation` that does, as `module:qualname`. It has a revision of its own. A
+workbench shows a rule entry as enforced and a custom entry as described: the
+sentence is its author's account of code the surface does not contain.
+
+An id names one decision, in one module. The composing framework refuses a set that
+names an id twice or one another module names, names a rule its module's tables do
+not declare, or leaves out one they do. A selective or code-only module names none.
+
 ## Reading an example or approval
 
 An example identifies its rule and operation. `before` supplies relevant prior
@@ -71,19 +94,23 @@ may name expected output values. A refusal names its category.
 
 A new example is proposed. A matching example approval with outcome `confirmed`
 establishes its confirmed status. A rule approval records `accepted` for the
-current revision or `retired` for the last active revision of a removed rule.
+current revision or `retired` for the last active revision of a removed rule. A
+decision approval does the same for a custom decision: `accepted` for its current
+revision, `retired` for the last revision of one that left review or moved to a
+declared rule under the same id. A decision that moves from a declared rule to code
+under the same id retires the rule's revision and accepts the decision's.
 Each decision names its approver and a UTC instant. Approval history persists
 after a rule is removed. Consumers match subject, ID, outcome and digest. The
 application's review process establishes who may approve the file.
 
 ## Reproducing a revision
 
-1. Build the bound rule or example record. Omit optional fields that are absent.
+1. Build the bound rule, custom decision or example record. Omit optional fields that are absent.
    Sort and deduplicate `reads`, `writes` and example `grants`. Sort moves by
    `from` then `to`. String ordering uses Unicode scalar values. Keep expression
    operands in their declared order. Keep bound rule dependencies by ID.
 2. Remove only the record's own `contentHash`. Wrap the resulting record in an
-   object with `schemaVersion` equal to 1, `subject` equal to `rule` or `example`,
+   object with `schemaVersion` equal to 1, `subject` equal to `rule`, `decision` or `example`,
    and `record` equal to that record.
 3. Encode compact UTF-8 JSON with object keys sorted recursively by Unicode scalar
    value. Preserve Unicode without normalization. Escape quotes, backslashes and
@@ -97,5 +124,7 @@ application's review process establishes who may approve the file.
    in this contract. Readers verify computed hashes before consulting approvals.
 
 Changing an owner's sentence, decimal scale, permission or bound dependency changes
-the rule revision. Changing an example changes its own revision. The valid quote
+the rule revision. Changing a custom decision's sentence, module, operation or
+implementation changes its revision; a change inside the code it names does not.
+Changing an example changes its own revision. The valid quote
 fixtures include complete documents and reproducible digests for both subjects.

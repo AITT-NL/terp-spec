@@ -2,13 +2,25 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://terp.dev/spec/rules-declaration.schema.json",
   "title": "Bound business rules",
-  "description": "The application rule surface projected by inspect. Each revision binds a rule to the columns and types of one table.",
+  "description": "The application rule surface projected by inspect. Each revision binds a rule to the columns and types of one table. Where a module declares a decision set, the surface also names its level and each decision its owner reviews.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "rules"],
   "properties": {
     "schemaVersion": {"type": "integer", "const": 1},
-    "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}}
+    "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}},
+    "modules": {
+      "description": "Each module that declares a decision set, with its level, in ascending name order. Absent where none declares one.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/module"},
+      "uniqueItems": true
+    },
+    "decisions": {
+      "description": "Each decision a declaration-first module names, in ascending id order. A rule entry names a rule in `rules`, whose revision is its own. A custom entry describes a decision made in code and has a revision of its own. Absent where no module names one.",
+      "type": "array",
+      "items": {"$ref": "#/$defs/decision"},
+      "uniqueItems": true
+    }
   },
   "$defs": {
     "rule": {
@@ -145,6 +157,54 @@
       "pattern": "[^\\u0000-\\u0020\\u007F-\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
     },
     "ruleId": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*(\\.[a-z][a-z0-9_-]*)*(?![\\s\\S])"},
+    "moduleName": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(?![\\s\\S])"},
+    "module": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "level"],
+      "properties": {
+        "name": {"$ref": "#/$defs/moduleName"},
+        "level": {"enum": ["declaration-first", "selective", "code-only"]}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["id", "module", "kind"],
+      "properties": {"kind": {"enum": ["rule", "custom"]}},
+      "if": {"properties": {"kind": {"enum": ["custom"]}}, "required": ["kind"]},
+      "then": {"$ref": "#/$defs/customDecision"},
+      "else": {"$ref": "#/$defs/ruleDecision"}
+    },
+    "ruleDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "module", "kind"],
+      "properties": {
+        "id": {"$ref": "#/$defs/ruleId"},
+        "module": {"$ref": "#/$defs/moduleName"},
+        "kind": {"enum": ["rule"]}
+      }
+    },
+    "customDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "module", "kind", "says", "operation", "implementation", "contentHash"],
+      "properties": {
+        "id": {"$ref": "#/$defs/ruleId"},
+        "module": {"$ref": "#/$defs/moduleName"},
+        "kind": {"enum": ["custom"]},
+        "says": {
+          "type": "string",
+          "pattern": "[^\\u0000-\\u0020\\u007F-\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]"
+        },
+        "operation": {"type": "string", "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(?![\\s\\S])"},
+        "implementation": {
+          "type": "string",
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*:[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*(?![\\s\\S])"
+        },
+        "contentHash": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}(?![\\s\\S])"}
+      }
+    },
     "columnType": {
       "type": "object",
       "additionalProperties": false,

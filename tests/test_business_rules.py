@@ -24,6 +24,14 @@ def test_rule_contract_fixtures(name):
             assert any(case["errorContains"] in error for error in errors), (case["name"], errors)
 
 
+def digest_of(subject, record):
+    payload = dict(record)
+    payload.pop("contentHash")
+    envelope = {"schemaVersion": 1, "subject": subject, "record": payload}
+    encoded = json.dumps(envelope, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
 def test_quote_fixture_revisions_and_approvals_agree():
     revisions = {}
     for subject, file, field in [
@@ -35,11 +43,8 @@ def test_quote_fixture_revisions_and_approvals_agree():
             seen = set()
             records = case["document"][field]
             for record in records:
-                payload = dict(record)
-                digest = payload.pop("contentHash")
-                envelope = {"schemaVersion": 1, "subject": subject, "record": payload}
-                encoded = json.dumps(envelope, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-                assert digest == "sha256:" + hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+                digest = record["contentHash"]
+                assert digest == digest_of(subject, record)
                 assert record["id"] not in seen
                 seen.add(record["id"])
                 revisions[subject, record["id"]] = digest
@@ -51,7 +56,30 @@ def test_quote_fixture_revisions_and_approvals_agree():
                     for dep, digest in record["dependencies"].items():
                         assert bound[dep] == digest
 
+    for case in load("rules-declaration.fixtures.json"):
+        if case["valid"]:
+            for record in case["document"].get("decisions", []):
+                if record["kind"] == "custom":
+                    assert record["contentHash"] == digest_of("decision", record)
+                    revisions["decision", record["id"]] = record["contentHash"]
+
     for case in load("rules-approvals.fixtures.json"):
         if case["valid"]:
             for approval in case["document"]["approvals"]:
                 assert approval["contentHash"] == revisions[approval["subject"], approval["id"]]
+
+
+def test_a_decision_set_names_what_its_document_declares():
+    """A reader can rely on what the framework holds before it writes a surface."""
+    for case in load("rules-declaration.fixtures.json"):
+        document = case["document"]
+        if not case["valid"] or "decisions" not in document:
+            continue
+        levels = {module["name"]: module["level"] for module in document["modules"]}
+        rules = {rule["id"] for rule in document["rules"]}
+        names = [module["name"] for module in document["modules"]]
+        ids = [decision["id"] for decision in document["decisions"]]
+        assert names == sorted(names) and ids == sorted(ids), case["name"]
+        for decision in document["decisions"]:
+            assert levels[decision["module"]] == "declaration-first", case["name"]
+            assert (decision["id"] in rules) == (decision["kind"] == "rule"), case["name"]

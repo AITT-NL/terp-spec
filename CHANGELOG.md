@@ -7,6 +7,17 @@ equal the checked-in `VERSION` — held by `tests/test_changelog.py`. A reader p
 to an earlier version reads this file to see exactly what changed since. Up to
 0.43.0 this package also carried the rule catalog, and the entries below record it.
 
+## 0.52.0
+
+The rules surface can carry each module's decision set. `modules` names the modules that
+declare one and their level (`declaration-first`, `selective` or `code-only`);
+`decisions` lists each decision a declaration-first module names: a declared rule by its
+id, or a decision made in code with its owner sentence, the operation of the route that
+makes it, its implementation as `module:qualname`, and a revision of its own. Approvals
+gain the subject `decision`, accepted or retired like a rule. Both fields are optional,
+so a surface with no decision set is unchanged; a reader that refused unknown fields
+reads them from this release. [Business-rule contracts](docs/business-rules.md)
+
 ## 0.51.0
 
 Publish the bound business-rule declaration, example and approval contracts. The

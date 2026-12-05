@@ -418,5 +418,208 @@
       ]
     },
     "errorContains": "mode"
+  },
+  {
+    "name": "a declaration-first module names a declared rule and a decision made in code",
+    "valid": true,
+    "document": {
+      "schemaVersion": 1,
+      "rules": [
+        {
+          "id": "quote.discount-ceiling",
+          "table": "quote",
+          "kind": "invariant",
+          "says": "A discount above 25% is refused.",
+          "semanticsVersion": 1,
+          "columns": {
+            "discount_pct": {"type": "decimal", "precision": 5, "scale": 2, "nullable": false, "personal": false}
+          },
+          "reads": ["discount_pct"],
+          "writes": [],
+          "dependencies": {},
+          "body": {
+            "condition": {"op": "<=", "left": {"op": "col", "name": "discount_pct"}, "right": {"op": "decimal", "value": "25"}}
+          },
+          "contentHash": "sha256:fb6ef313c2e0a5557a6158f453f18e01955ce2f1f257f421001c79bc6d80b148"
+        }
+      ],
+      "modules": [
+        {"name": "pricing", "level": "selective"},
+        {"name": "quotes", "level": "declaration-first"}
+      ],
+      "decisions": [
+        {"id": "quote.discount-ceiling", "module": "quotes", "kind": "rule"},
+        {
+          "id": "quote.freight-estimate",
+          "module": "quotes",
+          "kind": "custom",
+          "says": "Freight follows the carrier's published schedule.",
+          "operation": "quotes.estimate-freight",
+          "implementation": "app.modules.quotes.freight:freight_for",
+          "contentHash": "sha256:849f9c99e2b0d372cf842fa684558c58b6d931c7c385c143dbe1352582b4cdc2"
+        }
+      ]
+    }
+  },
+  {
+    "name": "a decision made in code names the function that makes it",
+    "valid": false,
+    "document": {
+      "schemaVersion": 1,
+      "rules": [
+        {
+          "id": "quote.discount-ceiling",
+          "table": "quote",
+          "kind": "invariant",
+          "says": "A discount above 25% is refused.",
+          "semanticsVersion": 1,
+          "columns": {
+            "discount_pct": {"type": "decimal", "precision": 5, "scale": 2, "nullable": false, "personal": false}
+          },
+          "reads": ["discount_pct"],
+          "writes": [],
+          "dependencies": {},
+          "body": {
+            "condition": {"op": "<=", "left": {"op": "col", "name": "discount_pct"}, "right": {"op": "decimal", "value": "25"}}
+          },
+          "contentHash": "sha256:fb6ef313c2e0a5557a6158f453f18e01955ce2f1f257f421001c79bc6d80b148"
+        }
+      ],
+      "modules": [
+        {"name": "pricing", "level": "selective"},
+        {"name": "quotes", "level": "declaration-first"}
+      ],
+      "decisions": [
+        {"id": "quote.discount-ceiling", "module": "quotes", "kind": "rule"},
+        {
+          "id": "quote.freight-estimate",
+          "module": "quotes",
+          "kind": "custom",
+          "says": "Freight follows the carrier's published schedule.",
+          "operation": "quotes.estimate-freight",
+          "contentHash": "sha256:849f9c99e2b0d372cf842fa684558c58b6d931c7c385c143dbe1352582b4cdc2"
+        }
+      ]
+    },
+    "errorContains": "implementation"
+  },
+  {
+    "name": "an implementation is a module and a qualified name",
+    "valid": false,
+    "document": {
+      "schemaVersion": 1,
+      "rules": [
+        {
+          "id": "quote.discount-ceiling",
+          "table": "quote",
+          "kind": "invariant",
+          "says": "A discount above 25% is refused.",
+          "semanticsVersion": 1,
+          "columns": {
+            "discount_pct": {"type": "decimal", "precision": 5, "scale": 2, "nullable": false, "personal": false}
+          },
+          "reads": ["discount_pct"],
+          "writes": [],
+          "dependencies": {},
+          "body": {
+            "condition": {"op": "<=", "left": {"op": "col", "name": "discount_pct"}, "right": {"op": "decimal", "value": "25"}}
+          },
+          "contentHash": "sha256:fb6ef313c2e0a5557a6158f453f18e01955ce2f1f257f421001c79bc6d80b148"
+        }
+      ],
+      "modules": [
+        {"name": "pricing", "level": "selective"},
+        {"name": "quotes", "level": "declaration-first"}
+      ],
+      "decisions": [
+        {"id": "quote.discount-ceiling", "module": "quotes", "kind": "rule"},
+        {
+          "id": "quote.freight-estimate",
+          "module": "quotes",
+          "kind": "custom",
+          "says": "Freight follows the carrier's published schedule.",
+          "operation": "quotes.estimate-freight",
+          "implementation": "freight_for",
+          "contentHash": "sha256:849f9c99e2b0d372cf842fa684558c58b6d931c7c385c143dbe1352582b4cdc2"
+        }
+      ]
+    },
+    "errorContains": "implementation"
+  },
+  {
+    "name": "a rule entry's sentence and revision are the rule's own",
+    "valid": false,
+    "document": {
+      "schemaVersion": 1,
+      "rules": [
+        {
+          "id": "quote.discount-ceiling",
+          "table": "quote",
+          "kind": "invariant",
+          "says": "A discount above 25% is refused.",
+          "semanticsVersion": 1,
+          "columns": {
+            "discount_pct": {"type": "decimal", "precision": 5, "scale": 2, "nullable": false, "personal": false}
+          },
+          "reads": ["discount_pct"],
+          "writes": [],
+          "dependencies": {},
+          "body": {
+            "condition": {"op": "<=", "left": {"op": "col", "name": "discount_pct"}, "right": {"op": "decimal", "value": "25"}}
+          },
+          "contentHash": "sha256:fb6ef313c2e0a5557a6158f453f18e01955ce2f1f257f421001c79bc6d80b148"
+        }
+      ],
+      "modules": [
+        {"name": "pricing", "level": "selective"},
+        {"name": "quotes", "level": "declaration-first"}
+      ],
+      "decisions": [
+        {"id": "quote.discount-ceiling", "module": "quotes", "kind": "rule", "says": "A discount above 25% is refused."},
+        {
+          "id": "quote.freight-estimate",
+          "module": "quotes",
+          "kind": "custom",
+          "says": "Freight follows the carrier's published schedule.",
+          "operation": "quotes.estimate-freight",
+          "implementation": "app.modules.quotes.freight:freight_for",
+          "contentHash": "sha256:849f9c99e2b0d372cf842fa684558c58b6d931c7c385c143dbe1352582b4cdc2"
+        }
+      ]
+    },
+    "errorContains": "says"
+  },
+  {
+    "name": "a module's level is one of the three",
+    "valid": false,
+    "document": {
+      "schemaVersion": 1,
+      "rules": [
+        {
+          "id": "quote.discount-ceiling",
+          "table": "quote",
+          "kind": "invariant",
+          "says": "A discount above 25% is refused.",
+          "semanticsVersion": 1,
+          "columns": {
+            "discount_pct": {"type": "decimal", "precision": 5, "scale": 2, "nullable": false, "personal": false}
+          },
+          "reads": ["discount_pct"],
+          "writes": [],
+          "dependencies": {},
+          "body": {
+            "condition": {"op": "<=", "left": {"op": "col", "name": "discount_pct"}, "right": {"op": "decimal", "value": "25"}}
+          },
+          "contentHash": "sha256:fb6ef313c2e0a5557a6158f453f18e01955ce2f1f257f421001c79bc6d80b148"
+        }
+      ],
+      "modules": [
+        {"name": "quotes", "level": "everything"}
+      ],
+      "decisions": [
+        {"id": "quote.discount-ceiling", "module": "quotes", "kind": "rule"}
+      ]
+    },
+    "errorContains": "level"
   }
 ]
