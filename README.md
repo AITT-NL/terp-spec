@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/terp-logo-dark.svg" />
-  <img src="docs/assets/terp-logo.svg" alt="Terp" width="264" height="106" />
+  <img src="docs/assets/terp-logo.svg" alt="Terp Standard" width="214" height="106" />
 </picture>
 
 # terp-spec — the contracts Terp's programs read
